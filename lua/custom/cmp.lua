@@ -61,10 +61,14 @@ return {
 
           -- Jump 3 items in completion menu
           ['<C-u>'] = cmp.mapping(function()
-            for _ = 1, 3 do cmp.select_prev_item() end
+            for _ = 1, 3 do
+              cmp.select_prev_item()
+            end
           end, { 'i', 's' }),
           ['<C-d>'] = cmp.mapping(function()
-            for _ = 1, 3 do cmp.select_next_item() end
+            for _ = 1, 3 do
+              cmp.select_next_item()
+            end
           end, { 'i', 's' }),
 
           -- Scroll the documentation window [b]ack / [f]orward

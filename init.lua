@@ -64,23 +64,27 @@ vim.schedule(function()
   -- Paste via OSC 52 query is blocked by Zellij, so we cache on copy
   -- and return the cache on paste. For external clipboard, use Ctrl+Shift+V.
   if not vim.env.DISPLAY and not vim.env.WAYLAND_DISPLAY then
-    local osc52 = require('vim.ui.clipboard.osc52')
+    local osc52 = require 'vim.ui.clipboard.osc52'
     local cached = { '' }
     vim.g.clipboard = {
       name = 'OSC 52',
       copy = {
         ['+'] = function(lines)
           cached = lines
-          osc52.copy('+')(lines)
+          osc52.copy '+'(lines)
         end,
         ['*'] = function(lines)
           cached = lines
-          osc52.copy('*')(lines)
+          osc52.copy '*'(lines)
         end,
       },
       paste = {
-        ['+'] = function() return cached end,
-        ['*'] = function() return cached end,
+        ['+'] = function()
+          return cached
+        end,
+        ['*'] = function()
+          return cached
+        end,
       },
     }
   end
