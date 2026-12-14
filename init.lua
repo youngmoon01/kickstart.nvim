@@ -1,3 +1,37 @@
+-- Launchers that point nvim at another config or data directory (by
+-- setting XDG_*_HOME for it) can pass the values from before as
+-- NVIM_ORIG_XDG_<NAME>_HOME, an empty value for "was not set". The
+-- variables are put back, so the programs nvim starts (:terminal, :!git,
+-- language servers) see their own; stdpath() reads them on every call, so
+-- the directories nvim was started with are kept for it first.
+do
+  local restore = {}
+  for _, name in ipairs { 'CONFIG', 'DATA', 'STATE', 'CACHE' } do
+    local value = vim.uv.os_getenv('NVIM_ORIG_XDG_' .. name .. '_HOME')
+    if value ~= nil then
+      restore[name] = value
+    end
+  end
+  if next(restore) then
+    local kept = {}
+    for _, kind in ipairs { 'config', 'data', 'state', 'cache', 'log' } do
+      kept[kind] = vim.fn.stdpath(kind)
+    end
+    local stdpath = vim.fn.stdpath
+    vim.fn.stdpath = function(what)
+      return kept[what] or stdpath(what)
+    end
+    for name, value in pairs(restore) do
+      if value == '' then
+        vim.uv.os_unsetenv('XDG_' .. name .. '_HOME')
+      else
+        vim.uv.os_setenv('XDG_' .. name .. '_HOME', value)
+      end
+      vim.uv.os_unsetenv('NVIM_ORIG_XDG_' .. name .. '_HOME')
+    end
+  end
+end
+
 -- Set <space> as the leader key
 -- See `:help mapleader`
 --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -204,6 +238,12 @@ require('lazy').setup({
   -- In normal mode type `<space>sh` then write `lazy.nvim-plugin`
   -- you can continue same window with `<space>sr` which resumes last telescope search
 }, {
+  -- SANDBOX_MODE: plugins are installed beforehand, not at startup (see
+  -- also lua/custom/treesitter.lua and lua/custom/lsp.lua).
+  install = { missing = vim.env.SANDBOX_MODE == nil },
+  -- Where :Lazy update and friends write the lock file, for a config
+  -- directory that is read-only (default: lazy-lock.json next to init.lua).
+  lockfile = vim.env.NVIM_LAZY_LOCKFILE or (vim.fn.stdpath 'config' .. '/lazy-lock.json'),
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the
     -- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table
