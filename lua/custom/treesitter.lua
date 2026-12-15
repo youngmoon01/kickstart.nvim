@@ -1,6 +1,10 @@
 return {
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
+    -- The setup below (nvim-treesitter.configs, ensure_installed) is the
+    -- master branch's API; the default branch is now main, a rewrite
+    -- without it. Pinned, so a clone or an update never lands on main.
+    branch = 'master',
     build = vim.env.SANDBOX_MODE == nil and ':TSUpdate' or false,
     main = 'nvim-treesitter.configs', -- Sets main module to use for opts
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
